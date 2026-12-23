@@ -6,6 +6,8 @@ All notable changes to this project are recorded here.
 
 ### Fixed
 
+- Compliance checks negate "is prohibited from" as "is not prohibited from" and
+  "are prohibited from" as "are not prohibited from" (#123).
 - Comparison questions use "require" only when both provisions state obligations,
   "provide" when neither does, and "say" when only one does. Regenerating records
   changes the IDs of comparisons whose prompts changed (#124).
