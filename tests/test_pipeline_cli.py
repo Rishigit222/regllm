@@ -81,6 +81,18 @@ def test_all_rejected_fails_loudly(examples_dir, monkeypatch):
         build([LocalTextAdapter(examples_dir)])
 
 
+def test_cli_validate_rejects_duplicate_provision_id(examples_dir, tmp_path, capsys):
+    out = tmp_path / "out"
+    assert main(["build", str(examples_dir), "-o", str(out)]) == 0
+    path = out / "provisions.jsonl"
+    first = path.read_text(encoding="utf-8").splitlines()[0]
+    with path.open("a", encoding="utf-8") as fh:
+        fh.write(first + "\n")
+
+    assert main(["validate", str(out / "records.jsonl"), "--provisions", str(path)]) == 1
+    assert "duplicate provision_id" in capsys.readouterr().err
+
+
 def test_cli_build_validate_stats(examples_dir, tmp_path, capsys):
     out = tmp_path / "out"
     assert main(["build", str(examples_dir), "-o", str(out)]) == 0

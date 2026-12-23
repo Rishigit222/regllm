@@ -38,6 +38,20 @@ def test_provision_round_trip(tmp_path, provision):
     assert read_provisions(path) == [provision]
 
 
+def test_read_provisions_rejects_duplicate_id(tmp_path, provision):
+    path = tmp_path / "dup.jsonl"
+    other = make_provision(provision_id="1 TEST 1.2")
+    changed = make_provision(text="A covered firm must keep records for five years.")
+    write_jsonl(path, [other, provision, changed])
+
+    with pytest.raises(SchemaError) as exc:
+        read_provisions(path)
+    assert str(exc.value) == (
+        f"{path}: provision 3: duplicate provision_id {provision.provision_id!r} "
+        "(first seen at provision 2)"
+    )
+
+
 def test_record_round_trip(tmp_path, provision):
     record = make_record(provision, difficulty=2, metadata={"jurisdiction": "US"})
     path = tmp_path / "r.jsonl"

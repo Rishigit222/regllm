@@ -336,9 +336,17 @@ def read_records(path: str | Path) -> list[Record]:
 
 def read_provisions(path: str | Path) -> list[Provision]:
     out = []
+    seen: dict[str, int] = {}
     for lineno, data in enumerate(iter_jsonl(path), start=1):
         try:
-            out.append(Provision.from_dict(data))
+            provision = Provision.from_dict(data)
         except SchemaError as exc:
             raise SchemaError(f"{path}: provision {lineno}: {exc}") from exc
+        if provision.provision_id in seen:
+            raise SchemaError(
+                f"{path}: provision {lineno}: duplicate provision_id {provision.provision_id!r} "
+                f"(first seen at provision {seen[provision.provision_id]})"
+            )
+        seen[provision.provision_id] = lineno
+        out.append(provision)
     return out

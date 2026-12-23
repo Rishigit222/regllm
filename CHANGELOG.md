@@ -6,6 +6,7 @@ All notable changes to this project are recorded here.
 
 ### Fixed
 
+- `regllm validate --provisions` rejects duplicate provision IDs and reports both positions (#120).
 - A record whose `metadata.source_urls` is a single string is exported as a one-item list in `provenance.jsonl`, instead of being split into characters (#125).
 - The placeholder check rejects a reference ending in a Unicode ellipsis "…" as well as "..." (#126).
 - regllm build keeps at least one provision for training when --eval-fraction is high, and names the flag when its value is out of range (#24).
