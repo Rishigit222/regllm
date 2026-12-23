@@ -6,6 +6,7 @@ All notable changes to this project are recorded here.
 
 ### Fixed
 
+- Sentence splitting keeps citations containing `Pub. L.`, `Fed. Reg.`, `Ch.`, `Sch.` and `Regs.` together (#122).
 - `regllm validate --provisions` rejects duplicate provision IDs and reports both positions (#120).
 - A record whose `metadata.source_urls` is a single string is exported as a one-item list in `provenance.jsonl`, instead of being split into characters (#125).
 - The placeholder check rejects a reference ending in a Unicode ellipsis "…" as well as "..." (#126).

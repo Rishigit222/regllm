@@ -1,3 +1,5 @@
+import pytest
+
 from regllm.text import find_definitions, negate_obligation, obligation_sentences, split_sentences
 
 
@@ -8,6 +10,23 @@ def test_split_sentences_keeps_abbreviations():
         "It must keep, e.g. ledgers.",
         "(b) Each firm shall act.",
     ]
+
+
+@pytest.mark.parametrize(
+    "sentences",
+    [
+        ["The rule was added by Pub. L. 111-203 and the Commission shall act."],
+        ["See 73 Fed. Reg. 1234 for details.", "The firm must report."],
+        ["Under Ch. II the firm must report."],
+        ["The firm shall comply with Sch. A of the rule."],
+        ["See Regs. A and B."],
+        ["See Appendix L.", "The firm must report."],
+        ["The guide is available as an ePub.", "Download it here."],
+        ["The rules apply to each.", "The firm must report."],
+    ],
+)
+def test_split_sentences_legal_abbreviations(sentences):
+    assert split_sentences(" ".join(sentences)) == sentences
 
 
 def test_split_sentences_keeps_abbreviations_only_at_word_start():

@@ -36,7 +36,13 @@ _ABBREVIATIONS = (
     "v.",
     "vs.",
     "cf.",
+    "Pub. L.",
+    "Pub.",
+    "Fed.",
     "Reg.",
+    "Regs.",
+    "Ch.",
+    "Sch.",
     "arts.",
     "Arts.",
 )
