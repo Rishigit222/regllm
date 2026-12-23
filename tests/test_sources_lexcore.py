@@ -4,6 +4,7 @@ The fixture corpus under tests/fixtures/sources/lexcore/ has lexcore's layout
 and hashing but synthetic text only.
 """
 
+import doctest
 import json
 import shutil
 import unicodedata
@@ -16,10 +17,16 @@ from regllm.errors import SourceError
 from regllm.schema import text_hash
 from regllm.sources import LexcoreCorpusAdapter, SourceOptions, create_adapter
 from regllm.sources.lexcore import language_for, lexcore_sha256, position_for, regulator_for_doc
-from tests.conftest import FIXTURES
+from tests.conftest import FIXTURES, ROOT
 from tests.fakes import FakeFetch, client
 
 CORPUS = FIXTURES / "lexcore"
+
+
+def test_schema_provision_hash_example():
+    result = doctest.testfile(str(ROOT / "docs/schema.md"), module_relative=False, encoding="utf-8")
+    assert result.attempted > 0
+    assert result.failed == 0
 
 
 def by_id(path=CORPUS):

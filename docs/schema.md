@@ -29,9 +29,42 @@ as JSON Lines.
 | `messages` | Chat-format prompt (`system` and `user` turns; the last is `user`) |
 | `reference` | Reference answer for training or grading |
 | `citations` | Provision ids the record is grounded in (at least one) |
-| `provenance` | `provision_id -> sha256:<hex>` of the whitespace-normalised source text |
+| `provenance` | `provision_id -> sha256:<hex>` of the [provision text](#provision-hashes) after Unicode NFC and whitespace normalization |
 | `split` | `train` or `eval`; assigned per provision so eval provisions never appear in train |
 | `generator` | `template` or `llm:<model>` |
 | `difficulty` | Optional integer 1 to 5 |
 | `metadata` | Template name and version, jurisdiction, regulator, source URLs, `position`, and `language` / `translation` when the cited provisions record them |
 | `schema_version` | Currently `1` |
+
+## Provision hashes
+
+Both projects collapse each run of whitespace to one space, trim both ends
+and hash the UTF-8 bytes with SHA-256. [Lexcore's `text_sha256`](https://github.com/esploro-group/lexcore/blob/73ce1392baf6e1a0320732ffa8ec7b711c1ac7d3/src/lexcore/hashing.py#L45-L58)
+stores the bare hexadecimal digest in `sha256`. [RegLLM's `text_hash`](../regllm/schema.py)
+applies Unicode NFC normalization before collapsing whitespace and
+prefixes the digest with `sha256:`.
+
+For the same provision text already in NFC, add `sha256:` to the Lexcore
+pin to get the RegLLM value, or remove that prefix to go back. This applies
+to text pins only. Lexcore derives container hashes from their children.
+
+The [Lexcore adapter](../regllm/sources/lexcore.py) provides `lexcore_sha256`
+so you can compare the two forms without installing Lexcore:
+
+```pycon
+>>> from regllm.schema import text_hash
+>>> from regllm.sources.lexcore import lexcore_sha256
+>>> pin = lexcore_sha256("  Café   rules  ")
+>>> text_hash("Café rules") == "sha256:" + pin
+True
+>>> decomposed = "Cafe\u0301 rules"
+>>> text_hash(decomposed) == text_hash("Café rules")
+True
+>>> text_hash(decomposed) == "sha256:" + lexcore_sha256(decomposed)
+False
+
+```
+
+In the last comparison, Lexcore hashes the separate `e` and combining accent.
+RegLLM combines them into `é` first. Changing the prefix cannot reconcile
+those digests. The adapter rejects the mismatched pin on import.
