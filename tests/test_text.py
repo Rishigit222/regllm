@@ -110,6 +110,7 @@ def test_negate_prohibition_preserves_from(subject, verb, rest):
 
 def test_negate_prohibition_without_from_and_in_uppercase():
     assert negate_obligation("Trading is prohibited.") == "Trading is not prohibited."
+    assert negate_obligation("TRADING IS PROHIBITED.") == "TRADING IS NOT PROHIBITED."
     assert negate_obligation("SALES ARE PROHIBITED.") == "SALES ARE NOT PROHIBITED."
 
 
