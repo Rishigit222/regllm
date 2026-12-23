@@ -8,6 +8,8 @@ All notable changes to this project are recorded here.
 
 - Compliance checks negate "is prohibited from" as "is not prohibited from" and
   "are prohibited from" as "are not prohibited from" (#123).
+- Sources that read `--path` folders skip hidden folders (such as `.ipynb_checkpoints`) and README files, as `regllm build DIR` already does (#142).
+- The `make try` test preserves Windows backslashes and spaces in temporary directory paths (#147).
 - Model enrichment continues after provider errors and reports dropped calls by
   reason, including refusals and truncated replies. Builds save usable records
   before applying the default or `--llm-max-failures` exit policy (#85). Replies with a null, list or object question or answer are rejected instead of stored as text (#10).
@@ -39,6 +41,7 @@ All notable changes to this project are recorded here.
 - Compliance-check generation flips capitalised obligation words (Shall, MUST), so those sentences get a "No" item too (#7).
 - Records whose metadata is not a JSON object are rejected by the schema instead of crashing stats and export (#5).
 - regllm build rejects `--max-items` below 1 and an empty `--templates` list instead of silently dropping records or blaming the source text (#6).
+- Records, predictions and provision files saved with a UTF-8 byte order mark (common on Windows) are read normally instead of failing (#20).
 
 ### Added
 - Tests for verdict parsing and citation scoring edge cases, including Markdown, word boundaries, partial citation recall and whitespace/case normalisation (#108).
